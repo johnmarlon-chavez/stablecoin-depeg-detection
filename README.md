@@ -171,6 +171,32 @@ ngrok http 8080     # en otra terminal
 ```
 Local: http://127.0.0.1:8080/tablero_paridad_usdc.html. La URL publica que muestra ngrok es temporal y se cierra con Ctrl+C.
 
+## 5b. Tablero en vivo (Pedido 16, capa de velocidad)
+
+`src/live_paridad.py` lee datos publicos de Binance Spot (sin API key ni cuenta): REST `/api/v3/klines` al arrancar y para rellenar huecos, y WebSocket de velas de USDCUSDT (1 m y 1 h) y BTCUSDT (1 h). Aplica las mismas reglas por umbrales del pipeline por lotes (alerta 0.0011, estres 0.0034, referencia 1 % = 0.01; no se cambian) y reescribe de forma atomica `tablero/en_vivo.json`. El tablero lo lee desde la pestana **En vivo** cada 30 s; las pestanas historicas no cambian. El navegador no accede a HDFS, YARN ni JupyterLab.
+
+- **Nivel oficial** = ultima hora cerrada. La hora en curso se muestra como *provisional*.
+- **Nivel esperado, hora siguiente** = persistencia del nivel de la ultima hora cerrada, segun la regla por umbrales validada; no anticipa el inicio de un episodio. No se usa ningun modelo aprendido.
+- **Sin datos**: si pasan mas de 3 minutos (`LIVE_STALE_SECS`) sin ningun mensaje ni respuesta REST, `estado_stream` pasa a `sin_datos` y el tablero muestra un aviso. Al volver la red se reconecta (espera 1 a 30 s, alterna a `data-stream.binance.vision`) y se rellenan los huecos por REST.
+- **Buffer local** `~/live_buffer/` (no se versiona): CSV por dia y simbolo. Tras un reinicio se recupera sin duplicar velas.
+- **Carga diaria a HDFS** (un archivo por dia y simbolo, nunca uno por minuto, replicacion 2, reintento cada 10 min si falla), despues del cierre del dia UTC:
+  - `/datalake/raw/binance/live/klines_1m/fecha=AAAA-MM-DD/USDCUSDT.csv`
+  - `/datalake/raw/binance/live/klines_1h/fecha=AAAA-MM-DD/{USDCUSDT,BTCUSDT}.csv`
+  - `/datalake/processed/binance/live/paridad_hora/anio=AAAA/mes=M/paridad_AAAA-MM-DD.parquet`
+
+  No se toca `/datalake/processed/binance/` existente.
+
+Puesta en marcha (en la maquina del cluster, tras `git pull`):
+
+```bash
+/opt/bigdata_env/bin/pip install -r requirements.txt     # agrega websockets
+/opt/bigdata_env/bin/python src/live_paridad.py --probar # verifica la API: imprime las 2 ultimas horas
+sudo bash scripts/instalar_live_paridad.sh               # instala y arranca el servicio systemd
+systemctl status live_paridad; tail -50 ~/live_paridad.log
+```
+
+Ajusta `HADOOP_HOME`, `JAVA_HOME` y `PATH` en `/etc/default/live_paridad` (plantilla: `scripts/live_paridad.env.example`). Pruebas sin red: `python -m pytest tests/test_live_paridad.py` (Binance y HDFS simulados).
+
 ## 6. Rutas en HDFS
 
 ```
