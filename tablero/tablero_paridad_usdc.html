@@ -59,6 +59,16 @@ td.n{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:r
 .bar{height:10px;border-radius:5px;background:var(--gap);overflow:hidden;display:flex;margin:6px 0}
 .bar span{display:block;height:100%}
 .note{font-size:12px;color:var(--muted);margin:10px 0 0}
+[hidden]{display:none!important}
+/* Pestaña «En vivo» (Pedido 16): solo clases con prefijo lv- ; no afecta a las pestañas históricas */
+.tabs button.lv-tab{border-style:dashed}
+.lv-banner{padding:10px 14px;border-radius:8px;border:1px solid var(--estres);background:var(--bg);color:var(--ink);font-weight:600}
+.lv-banner::before{content:"⚠ ";color:var(--estres)}
+.lv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.lv-prov{opacity:.9}
+.lv-chart{position:relative;height:240px}
+.lv-badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.lv-badge[data-ok="1"]{border-color:var(--normal);color:var(--normal)} .lv-badge[data-ok="0"]{border-color:var(--estres);color:var(--estres)}
 footer{font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -74,10 +84,11 @@ footer{font-size:12px;color:var(--muted)}
     <button id="b-ftx" data-ev="2">FTX · nov 2022</button>
     <button id="b-svb" data-ev="3">SVB · mar 2023</button>
     <button id="b-all" data-ev="all">2022–2023</button>
+    <button id="b-live" class="lv-tab" data-view="live">En vivo</button>
   </div>
 </header>
 
-<section class="top">
+<section class="top" id="hist-top">
   <div class="panel now" id="now">
     <p class="label">Indicador 1 · Nivel de riesgo vigente</p>
     <span class="pill" id="pill">normal</span>
@@ -105,7 +116,7 @@ footer{font-size:12px;color:var(--muted)}
   </div>
 </section>
 
-<section class="grid">
+<section class="grid" id="hist-grid">
   <div class="panel ind">
     <h2>Indicador 2 · Horas en alerta o estrés en las últimas 24 h</h2>
     <p class="who"><b>Quién lo mira:</b> jefatura de riesgo. <b>Qué hace:</b> si la presión se sostiene, escala el caso y evalúa medidas sobre las conversiones.</p>
@@ -130,6 +141,60 @@ footer{font-size:12px;color:var(--muted)}
     <p class="who"><b>Quién lo mira:</b> jefatura de riesgo. <b>Qué hace:</b> vigila la carga de revisiones que generan los umbrales y decide si recalibrarlos.</p>
     <table><thead><tr><th>Fuente</th><th class="n">Horas</th><th class="n">En alerta o estrés</th><th class="n">Estrés</th></tr></thead><tbody id="fp"></tbody></table>
     <p class="note">Horas de 2022 y 2023 que no pertenecen a las ventanas de Terra, FTX y SVB.</p>
+  </div>
+</section>
+
+<section id="live" hidden>
+  <div class="lv-banner" id="lv-sin" hidden role="status">Sin datos en vivo: la última actualización fue hace más de 3 minutos. El nivel mostrado no está vigente.</div>
+  <div class="lv-grid">
+    <div class="panel now" id="lv-now">
+      <p class="label">En vivo · última hora cerrada (nivel oficial)</p>
+      <span class="pill" id="lv-pill" data-sev="1">—</span>
+      <dl>
+        <dt>Hora (UTC)</dt><dd id="lv-h">—</dd>
+        <dt>Cierre USDCUSDT</dt><dd id="lv-c">—</dd>
+        <dt>Desviación</dt><dd id="lv-d">—</dd>
+        <dt>Supera 1 %</dt><dd id="lv-1">—</dd>
+        <dt>Horas seguidas en este nivel</dt><dd id="lv-hs">—</dd>
+        <dt>Nivel esperado, hora siguiente</dt><dd id="lv-nx">—</dd>
+      </dl>
+      <div class="action" id="lv-act">—</div>
+      <p class="note">Nivel esperado: se mantiene el nivel de la última hora cerrada, según la regla por umbrales validada; no anticipa el inicio de un episodio.</p>
+    </div>
+    <div class="panel lv-prov" id="lv-provbox">
+      <p class="label">Hora en curso · provisional</p>
+      <span class="pill" id="lv-ppill" data-sev="1">—</span>
+      <dl>
+        <dt>Hora (UTC)</dt><dd id="lv-ph">—</dd>
+        <dt>Último precio</dt><dd id="lv-pc">—</dd>
+        <dt>Desviación</dt><dd id="lv-pd">—</dd>
+      </dl>
+      <p class="note">Provisional: puede cambiar hasta que cierre la hora. El nivel oficial es el de la última hora cerrada.</p>
+    </div>
+    <div class="panel">
+      <p class="label">Estado del dato</p>
+      <p><span class="lv-badge" id="lv-st" data-ok="0">—</span></p>
+      <dl>
+        <dt>Actualizado (UTC)</dt><dd id="lv-up">—</dd>
+        <dt>Fuente</dt><dd id="lv-fu">—</dd>
+        <dt>Alerta o estrés, últ. 24 h</dt><dd id="lv-24">—</dd>
+        <dt>Horas sin dato, últ. 24 h</dt><dd id="lv-nd">—</dd>
+      </dl>
+      <p class="note">Datos públicos de Binance Spot; se refrescan cada 30 s. Umbrales sin cambios: alerta 0.0011, estrés 0.0034, referencia 1 % = 0.01.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <p class="label">Desviación por hora · últimas 48 h</p>
+    <div class="lv-chart"><canvas id="lv-c1h" aria-label="Desviación horaria de USDCUSDT, últimas 48 horas"></canvas></div>
+  </div>
+  <div class="panel">
+    <p class="label">Desviación por minuto · últimas 48 h (informativa, sin nivel oficial)</p>
+    <div class="lv-chart"><canvas id="lv-c1m" aria-label="Desviación por minuto de USDCUSDT, últimas 48 horas"></canvas></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--normal)"></i>normal (&lt; 0.0011)</span>
+      <span><i class="sw" style="background:var(--alerta)"></i>alerta (0.0011 a 0.0034)</span>
+      <span><i class="sw" style="background:var(--estres)"></i>estrés (≥ 0.0034)</span>
+    </div>
   </div>
 </section>
 
@@ -235,11 +300,79 @@ function drawCursor(){
   const x=geo.sx(D.t[cur]); ctx.strokeStyle=css("--accent"); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x,geo.T); ctx.lineTo(x,geo.T+geo.ph); ctx.stroke();
   ctx.fillStyle=css("--accent"); ctx.beginPath(); ctx.arc(x,geo.sy(D.d[cur]),4,0,6.3); ctx.fill();
 }
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setRange(b.dataset.ev==="all"?"all":+b.dataset.ev)));
+document.querySelectorAll(".tabs button[data-ev]").forEach(b=>b.addEventListener("click",()=>{showView("hist");setRange(b.dataset.ev==="all"?"all":+b.dataset.ev);}));
 document.getElementById("cursor").addEventListener("input",e=>{cur=+e.target.value; update();});
-window.addEventListener("resize",()=>{draw();});
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{draw();});
-staticTables(); setRange(3);
+window.addEventListener("resize",()=>{ if(view==="hist") draw(); else liveDraw(); });
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ if(view==="hist") draw(); else liveDraw(); });
+/* ---------- Pestaña «En vivo» (Pedido 16) ---------- */
+let view="hist", liveData=null, liveSkew=0, liveFail=false, liveTimer=null;
+function showView(v){
+  view=v; const live=v==="live";
+  document.getElementById("hist-top").hidden=live; document.getElementById("hist-grid").hidden=live;
+  document.getElementById("live").hidden=!live;
+  document.getElementById("b-live").setAttribute("aria-pressed",live?"true":"false");
+  if(live){ document.querySelectorAll(".tabs button[data-ev]").forEach(b=>b.setAttribute("aria-pressed","false")); liveLoad(); if(!liveTimer) liveTimer=setInterval(liveLoad,30000); }
+  else { if(liveTimer){clearInterval(liveTimer); liveTimer=null;} requestAnimationFrame(()=>draw()); }
+}
+document.getElementById("b-live").addEventListener("click",()=>showView("live"));
+const lvSev = n => n==="estrés"?3:n==="alerta"?2:1;
+const lvT = id => document.getElementById(id);
+function lvTime(iso){ return iso? iso.replace("T"," ").replace("Z","") : "—"; }
+async function liveLoad(){
+  try{
+    const r=await fetch("en_vivo.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const dh=r.headers.get("Date"); liveSkew = dh? Date.parse(dh)-Date.now() : 0;  // corrige el reloj del navegador con el del servidor
+    liveData=await r.json(); liveFail=false;
+  }catch(e){ liveFail=true; }
+  liveRender();
+}
+function liveRender(){
+  const d=liveData, sin=lvT("lv-sin");
+  if(!d){ sin.hidden=false; lvT("lv-st").textContent="sin datos"; lvT("lv-st").dataset.ok="0"; return; }
+  const edadS=d.actualizado_utc? (Date.now()+liveSkew-Date.parse(d.actualizado_utc))/1000 : Infinity;
+  const vencido = liveFail || d.estado_stream!=="ok" || edadS>180;
+  sin.hidden=!vencido;
+  const st=lvT("lv-st"); st.textContent=vencido?"sin datos":"en vivo"; st.dataset.ok=vencido?"0":"1";
+  lvT("lv-up").textContent=lvTime(d.actualizado_utc); lvT("lv-fu").textContent=d.fuente||"—";
+  const u=d.ultima_hora_cerrada;
+  if(u){ const sv=lvSev(u.nivel); const pl=lvT("lv-pill"); pl.textContent=u.nivel; pl.dataset.sev=sv; lvT("lv-now").dataset.sev=sv;
+    lvT("lv-h").textContent=lvTime(u.hora).slice(0,16); lvT("lv-c").textContent=u.close.toFixed(4); lvT("lv-d").textContent=u.desviacion.toFixed(5);
+    lvT("lv-1").textContent=u.supera_1pct?"sí":"no"; lvT("lv-hs").textContent=u.horas_seguidas;
+    lvT("lv-nx").textContent=d.nivel_esperado_hora_siguiente||"—"; lvT("lv-act").textContent=ACT[sv]; }
+  const p=d.provisional;
+  if(p){ const sv=lvSev(p.nivel); const pl=lvT("lv-ppill"); pl.textContent=p.nivel; pl.dataset.sev=sv;
+    lvT("lv-ph").textContent=lvTime(p.hora).slice(0,16); lvT("lv-pc").textContent=p.close.toFixed(4); lvT("lv-pd").textContent=p.desviacion.toFixed(5); }
+  lvT("lv-24").textContent=d.horas_alerta_o_estres_24h+" de 24"; lvT("lv-nd").textContent=d.horas_sin_dato_24h;
+  liveDraw();
+}
+function lvDrawSerie(cvs, pts, porHora){
+  if(!cvs||cvs.offsetParent===null) return;
+  const c=cvs.getContext("2d"), r=cvs.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  cvs.width=r.width*dpr; cvs.height=r.height*dpr; c.setTransform(dpr,0,0,dpr,0,0);
+  const W=r.width,H=r.height,L=58,R=10,T=10,B=24,pw=W-L-R,ph=H-T-B; c.clearRect(0,0,W,H);
+  c.font="11px "+css("--font-mono"); c.textBaseline="middle";
+  const t=pts.map(q=>Date.parse(q[0])), v=pts.map(q=>q[1]);
+  const t1=t.length?Math.max(...t):Date.now(), t0=t1-48*3600000;
+  const vmax=Math.max(0.004, ...(v.length?v:[0]))*1.1, sx=x=>L+(x-t0)/(t1-t0||1)*pw, sy=y=>T+ph-Math.min(y,vmax)/vmax*ph;
+  c.strokeStyle=css("--line"); c.fillStyle=css("--muted"); c.textAlign="right";
+  for(let k=0;k<=4;k++){ const y=vmax*k/4; c.beginPath(); c.moveTo(L,sy(y)); c.lineTo(L+pw,sy(y)); c.stroke(); c.fillText(y.toFixed(4),L-6,sy(y)); }
+  for(const [val,col] of [[0.0011,"--alerta"],[0.0034,"--estres"]]){ c.strokeStyle=css(col); c.setLineDash([4,4]); c.beginPath(); c.moveTo(L,sy(val)); c.lineTo(L+pw,sy(val)); c.stroke(); c.setLineDash([]); }
+  c.fillStyle=css("--muted"); c.textAlign="center";
+  for(let k=0;k<=4;k++){ const x=t0+(t1-t0)*k/4; c.fillText(new Date(x).toISOString().slice(5,16).replace("T"," "), Math.min(Math.max(sx(x),L+30),L+pw-30), H-8); }
+  if(!pts.length){ c.textAlign="center"; c.fillText("sin datos",L+pw/2,T+ph/2); return; }
+  c.strokeStyle=css("--muted"); c.lineWidth=1; c.beginPath(); let prev=null;
+  pts.forEach((q,i)=>{ const gap=prev!==null&&t[i]-prev>(porHora?5400000:180000); if(prev===null||gap) c.moveTo(sx(t[i]),sy(v[i])); else c.lineTo(sx(t[i]),sy(v[i])); prev=t[i]; }); c.stroke();
+  pts.forEach((q,i)=>{ if(!porHora && v[i]<0.0011 && i%5) return; const sv=v[i]>=0.0034-1e-9?3:v[i]>=0.0011?2:1;
+    c.fillStyle=css(sv==3?"--estres":sv==2?"--alerta":"--normal"); c.beginPath(); c.arc(sx(t[i]),sy(v[i]),porHora?3:1.6,0,6.3); c.fill(); });
+}
+function liveDraw(){
+  if(view!=="live"||!liveData) return;
+  lvDrawSerie(lvT("lv-c1h"), liveData.serie_1h_48h||[], true);
+  lvDrawSerie(lvT("lv-c1m"), liveData.serie_1m_48h||[], false);
+}
+
+staticTables(); showView("hist"); setRange(3);
 </script>
 </body>
 </html>
