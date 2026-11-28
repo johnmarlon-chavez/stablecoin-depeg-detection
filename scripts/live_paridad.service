@@ -1,0 +1,19 @@
+[Unit]
+Description=Capa de velocidad - paridad de USDC en vivo (Pedido 16)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Reemplazar __USUARIO__ y __REPO__ con scripts/instalar_live_paridad.sh (o a mano).
+User=__USUARIO__
+WorkingDirectory=__REPO__
+EnvironmentFile=-/etc/default/live_paridad
+ExecStart=/opt/bigdata_env/bin/python __REPO__/src/live_paridad.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

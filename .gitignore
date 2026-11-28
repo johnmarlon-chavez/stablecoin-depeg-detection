@@ -9,3 +9,8 @@ zona_cruda/
 *.parquet
 !data/features.parquet
 !data/klines_clean/**/*.parquet
+
+# Pedido 16 (capa de velocidad): estado en vivo y buffer local, no se versionan
+tablero/en_vivo.json
+tablero/en_vivo.json.tmp
+live_buffer/
