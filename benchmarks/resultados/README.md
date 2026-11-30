@@ -9,6 +9,8 @@ Zonas raw y processed solo leídas; todo se escribió en `hdfs:///datalake/bench
 - `pedido2_ui.log`: corrida de `src/benchmark_join_verif.py --modo ui`, usada para capturar el Shuffle Read/Write y los stages en la Spark UI.
 - `pedido2_verif.log`: corrida de `src/benchmark_join_verif.py --modo verif` (conteos y `exceptAll` entre ambas variantes: 48,271 filas, 0 diferencias).
 
+El Pedido 2 se midió antes de agregar el proxy BTCBUSD (decisión B.2 en `docs/decisiones_abiertas.md`): por eso trabaja con 48,271 filas y no con las 51,919 actuales de `klines_clean`.
+
 Las cifras y su análisis están en el informe del Pedido 2.
 
 ## Pedido 5 — Prueba de escalabilidad (sección 3.7)

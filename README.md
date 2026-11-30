@@ -24,7 +24,8 @@ pip install -r requirements.txt
 - Los nodos se unen por Tailscale.
 - Spark sobre YARN con 2 ejecutores de 4 GB y 2 nucleos cada uno (`--master yarn --deploy-mode client --num-executors 2 --executor-memory 4g --executor-cores 2`) y `spark.yarn.archive` apuntando a las librerias de Spark en HDFS (evita subirlas en cada ejecucion).
 - Spark en modo local para los jobs pequenos: `--master 'local[*]' --driver-memory 2g`.
-- Zona horaria de sesion de Spark: UTC. Particiones de shuffle: 8.
+- Zona horaria de sesion de Spark: UTC en los jobs que la fijan (`ingest_aggtrades.py`, `aggtrades_hourly.py`, `capa_consumo.py`, `bench_aggtrades.py`, `replicate_aggtrades.py`). `quality.py` y `quality_opt.py` no la fijan y usan la del sistema (UTC-5); por eso las particiones `anio`/`mes` de `klines_clean` estan desplazadas 5 h (hay una particion `anio=2021`). Para filtrar por fecha, usar `open_time` (ver `data/README.md`).
+- Particiones de shuffle: 8 en los jobs de aggTrades y de la capa de consumo.
 
 ### 2.1 Ejecucion en el cluster
 
@@ -43,12 +44,14 @@ spark.pyspark.driver.python   /opt/bigdata_env/bin/python
 ## 3. Estructura de carpetas
 
 ```
-scripts/        descarga y carga de datos (download_klines.py, download_aggtrades.py, upload_aggtrades.sh)
+scripts/        descarga y carga de datos (download_klines.py, download_aggtrades.py, upload_aggtrades.sh) y servicio
+                de la capa de velocidad (instalar_live_paridad.sh, live_paridad.service, live_paridad.env.example)
 src/            jobs de Spark (quality.py, quality_opt.py, benchmark_join.py, ingest_aggtrades.py, aggtrades_hourly.py,
-                capa_consumo.py, replicate_aggtrades.py, bench_aggtrades.py)
+                capa_consumo.py, replicate_aggtrades.py, bench_aggtrades.py) y la capa de velocidad (live_paridad.py, no es de Spark)
 notebooks/      01_ingesta, 02_calidad_datos, 03_eda, 04_features, 05_modelo_baseline, 05_modelo_definitivo (historico),
                 06_linea_base, 07_validacion_fuga, 06_benchmarks
-tablero/        tablero_paridad_usdc.html (pagina autocontenida del tablero)
+tablero/        tablero_paridad_usdc.html (tablero; la pestana En vivo lee en_vivo.json, que no se versiona)
+tests/          pruebas de la capa de velocidad con Binance y HDFS simulados (test_live_paridad.py, fake_binance.py, fake_hdfs.sh)
 benchmarks/     resultados de benchmarks (resultados/pedido5, escalabilidad, aggtrades, escalabilidad_aggtrades, consumo)
 ./              scripts de benchmark (run_pedido5.sh, bench_scale.sh, bench_local.sh, bench_opt.sh, bench_join.sh,
                 run_escalabilidad_aggtrades.sh)
@@ -68,7 +71,7 @@ Cada carpeta tiene su propio `README.md` que explica para que sirve y que contie
 ## 4. Arquitectura del sistema
 ![Arquitectura del sistema](./architecture/system_architecture.png)
 
-Linea continua = implementado (ruta por lotes, capa de consumo y tablero). Linea punteada = planificado (ruta de velocidad). La zona `/datalake/benchmark/` esta aparte y es solo para medir rendimiento.
+Linea continua = flujo de datos implementado: capa por lotes, capa de velocidad (Pedido 16, seccion 5b), capa de consumo y tablero. El unico recuadro punteado es la zona de replicas (`/datalake/benchmark/`), que esta aparte y es solo para medir rendimiento.
 
 ## 5. Orden de ejecucion
 
@@ -138,7 +141,7 @@ Los resultados quedan en los notebooks ejecutados de `/tmp/repro/`.
 spark-submit src/replicate_aggtrades.py --factor <2|3|5> --output hdfs:///datalake/benchmark/aggtrades_<N>x   # replicas de aggtrades_clean
 bash run_escalabilidad_aggtrades.sh <local|cluster> <1|2|3|5> <repeticion 1..3>
 ```
-Las replicas son datos sinteticos y solo existen en `/datalake/benchmark/`. Resultados en `benchmarks/resultados/escalabilidad_aggtrades/`.
+Las replicas son datos sinteticos y solo existen en `/datalake/benchmark/`. Resultados en `benchmarks/resultados/escalabilidad_aggtrades/`. Se midieron 3 repeticiones de 1x y 2x (local y cluster) y una sola de 3x y 5x en el cluster; en local no se midio 3x ni 5x porque 2x ya falla por memoria. `config_inicial_1x/` guarda tres corridas de 1x en el cluster antes de usar `spark.yarn.archive`; no entran en las cifras.
 
 ### 5.9 Capa de consumo (modelo dimensional)
 ```bash
@@ -161,7 +164,12 @@ Revisa `data/klines_clean/` con pandas (esquema, nulos, duplicados, OHLC, huecos
 Las figuras del informe estan en `informe/`. `fig_matrices_confusion.png` y `fig_matrices_confusion_definitivo.png` corresponden a cifras **retiradas**; la figura vigente es `fig_matrices_validacion_temporal.png`.
 
 ### 5.12 Tablero
-`tablero/tablero_paridad_usdc.html` es una pagina **autocontenida**: los datos van dentro del propio HTML y se generaron a partir de `data/consumo/` (tabla de hechos y dimensiones de la capa de consumo); no consulta HDFS ni ningun servicio. La unica referencia externa es la fuente tipografica de Google Fonts; sin red el navegador usa una fuente del sistema. SHA-256 del archivo: `3af24ccb20684758d54cd8c00d9aef9d7d584767e0fd5454fab95d9a9a7e7b3c`.
+`tablero/tablero_paridad_usdc.html` tiene dos partes:
+
+- **Pestanas historicas**: autocontenidas. Los datos van dentro del propio HTML y se generaron a partir de `data/consumo/` (tabla de hechos y dimensiones de la capa de consumo).
+- **Pestana En vivo** (seccion 5b): cada 30 s lee `en_vivo.json` de la misma carpeta, que escribe `src/live_paridad.py`. Si el archivo no existe o el HTML se abre directamente con `file://`, esta pestana no muestra datos; las historicas funcionan igual.
+
+El navegador no consulta HDFS, YARN ni JupyterLab. La unica referencia externa es la fuente tipografica de Google Fonts; sin red el navegador usa una fuente del sistema. SHA-256 del archivo: `d8ad324cf55df898be2c22b9c65b7ce9adc52d99b493aaf23ece1c289582127c`.
 
 Para verlo en local o publicarlo (solo la carpeta `tablero/`, **nunca la raiz del repositorio**, y solo el puerto 8080; no se expone 9870, 8088 ni 8888):
 ```bash

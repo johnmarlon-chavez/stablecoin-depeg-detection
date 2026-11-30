@@ -25,9 +25,17 @@ Aquí están los trabajos de PySpark del pipeline por lotes y de los benchmarks.
 
 Los scripts `.sh` de la raíz (`bench_*.sh`, `run_*.sh`) lanzan estos benchmarks y guardan los logs en [`benchmarks/resultados/`](../benchmarks/resultados/README.md).
 
+## Capa de velocidad (Pedido 16)
+
+| Script | Qué hace | Entrada | Salida |
+|---|---|---|---|
+| `live_paridad.py` | Servicio en Python (no usa Spark). Lee velas públicas de Binance Spot (REST `/api/v3/klines` y WebSocket de USDCUSDT 1 m y 1 h y de BTCUSDT 1 h), aplica los mismos umbrales que la capa por lotes y escribe `tablero/en_vivo.json`. Una vez al día sube a HDFS un archivo por día y símbolo. | API pública de Binance | `tablero/en_vivo.json`, `~/live_buffer/`, `raw/binance/live/` y `processed/binance/live/paridad_hora/` |
+
+Se instala como servicio systemd con `scripts/instalar_live_paridad.sh`; detalles en la sección 5b del [README principal](../README.md). Pruebas: `tests/test_live_paridad.py`.
+
 ## Convenciones
 
-- Todo el tiempo se maneja en **UTC** (`spark.sql.session.timeZone=UTC` en los scripts nuevos).
+- Todo el tiempo se maneja en **UTC** (`spark.sql.session.timeZone=UTC` en los scripts nuevos). Excepción: `quality.py` y `quality_opt.py` no fijan la zona horaria y usan la del sistema (UTC-5), así que las particiones `anio`/`mes` de `klines_clean` quedan desplazadas 5 h (ver `data/README.md`).
 - Las líneas de validación se imprimen con prefijo `QC` para poder filtrarlas con `grep`.
 - Las réplicas sintéticas solo existen en la zona `benchmark` y nunca alimentan el análisis ni el modelo.
 - `features.py` está vacío: las variables se construyen en `notebooks/04_features.ipynb`.

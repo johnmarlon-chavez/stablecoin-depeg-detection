@@ -1,6 +1,6 @@
 # scripts/ — Descarga y carga de datos
 
-Scripts de la **ingesta** (etapas 1 y 2 del pipeline): bajan los archivos públicos de [data.binance.vision](https://data.binance.vision), verifican su SHA-256 y los suben a la zona raw de HDFS. No usan la API REST de Binance.
+Scripts de la **ingesta por lotes** (etapas 1 y 2 del pipeline): bajan los archivos públicos de [data.binance.vision](https://data.binance.vision), verifican su SHA-256 y los suben a la zona raw de HDFS. No usan la API REST de Binance. También están aquí los archivos para instalar el servicio de la **capa de velocidad** (`src/live_paridad.py`), que sí usa la API pública de Binance.
 
 | Script | Qué hace | Salida |
 |---|---|---|
@@ -9,6 +9,9 @@ Scripts de la **ingesta** (etapas 1 y 2 del pipeline): bajan los archivos públi
 | `upload_aggtrades.sh` | Sube los zips y los CSV de aggTrades a HDFS. | `/datalake/raw/binance/aggtrades/<SIMBOLO>/` |
 | `download_aggtrades.sh` | Vacío (marcador; se usa la versión en Python). | — |
 | `audit_availability.py` | Vacío (marcador; la auditoría está en `docs/decisiones_abiertas.md`). | — |
+| `instalar_live_paridad.sh` | Instala y arranca el servicio systemd de la capa de velocidad (se ejecuta con `sudo`). | `/etc/systemd/system/live_paridad.service` |
+| `live_paridad.service` | Unidad systemd que ejecuta `src/live_paridad.py`. | — |
+| `live_paridad.env.example` | Plantilla de variables (`HADOOP_HOME`, `JAVA_HOME`, `PATH` y opciones `LIVE_*`) para `/etc/default/live_paridad`. | — |
 
 ## Uso (desde la raíz del repositorio)
 
