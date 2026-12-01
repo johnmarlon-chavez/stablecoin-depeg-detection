@@ -1,0 +1,48 @@
+estado  fallas                                                                                     chequeo
+    OK       0                                     CSV en UTF-8 con BOM (como dice data/consumo/README.md)
+    OK       0                                 Llave primaria única y no nula: fact_paridad_hora.id_tiempo
+    OK       0                                        Llave primaria única y no nula: dim_tiempo.id_tiempo
+    OK       0                                        Llave primaria única y no nula: dim_fuente.id_fuente
+    OK       0                                        Llave primaria única y no nula: dim_evento.id_evento
+    OK       0                                  Llave primaria única y no nula: dim_severidad.id_severidad
+    OK       0                                        Llave foránea sin huérfanos ni nulos: fact.id_tiempo
+    OK       0                                        Llave foránea sin huérfanos ni nulos: fact.id_fuente
+    OK       0                                        Llave foránea sin huérfanos ni nulos: fact.id_evento
+    OK       0                                     Llave foránea sin huérfanos ni nulos: fact.id_severidad
+    OK       0                                     dim_tiempo: calendario horario continuo y sin repetidos
+    OK       0                dim_tiempo: fecha, hora, mes, año y día de la semana coinciden con id_tiempo
+    OK       0                        dim_tiempo.tiene_dato = 1 solo si la hora está en la tabla de hechos
+    OK       0                                                    desviacion_paridad = |close_paridad - 1|
+    OK       0                                    id_severidad coherente con los umbrales de dim_severidad
+    OK       0                            en_alerta_o_estres = 1 si y solo si severidad es alerta o estrés
+    OK       0                                     supera_1pct = 1 si y solo si desviacion_paridad >= 0.01
+    OK       0                id_evento coincide con las ventanas de dim_evento (inicio 00:00 a fin 00:00)
+    OK       0                                    Mismas horas en la tabla de hechos y en features.parquet
+    OK       0 Medidas iguales a features.parquet (close, volumen, desviación, vol. relativo, volatilidad)
+    OK       0                                         id_fuente e id_severidad iguales a features.parquet
+    OK       0                 spread_btc_usdc_usdt fuera de la tabla de hechos (decisión del notebook 07)
+    OK       0                     close y volumen iguales a la vela de klines_clean del símbolo de origen
+    OK       0                                   El proxy solo se usa en horas sin USDCUSDT (decisión B.1)
+    OK       0                      consulta_prueba_horas_por_evento_fuente.csv se reproduce desde los CSV
+
+Filas por tabla: {'fact_paridad_hora': 17172, 'dim_tiempo': 17520, 'dim_fuente': 2, 'dim_evento': 4, 'dim_severidad': 3}
+Horas por evento: {'FTX': 241, 'SVB': 179, 'Terra': 241, 'fuera de evento': 16511}
+Horas por severidad: {'normal': 15412, 'alerta': 1587, 'estrés': 173}
+
+Horas sin dato en dim_tiempo: 348 en 4 tramos
+              desde               hasta  horas
+2022-09-26 03:00:00 2022-09-30 23:00:00    117
+2023-03-01 00:00:00 2023-03-09 23:00:00    216
+2023-03-11 00:00:00 2023-03-11 13:00:00     14
+2023-03-24 13:00:00 2023-03-24 13:00:00      1
+
+Consulta de prueba recalculada:
+         evento         fuente  horas  horas_alerta  horas_estres  pct_alerta_o_estres  horas_sobre_1pct  desviacion_max
+            FTX BUSDUSDT_proxy    241           121            13                 55.6                 2          0.0129
+            SVB BUSDUSDT_proxy     24             3             0                 12.5                 0          0.0032
+            SVB       USDCUSDT    155            48           107                100.0                46          0.0872
+          Terra       USDCUSDT    241           110            22                 54.8                 6          0.0500
+fuera de evento BUSDUSDT_proxy   3383           144             0                  4.3                 0          0.0023
+fuera de evento       USDCUSDT  13128          1161            31                  9.1                 0          0.0041
+
+Resultados guardados en aportes\adriel\resultados_consumo/

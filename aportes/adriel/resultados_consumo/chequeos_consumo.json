@@ -1,0 +1,175 @@
+{
+  "resumen": {
+    "filas": {
+      "fact_paridad_hora": 17172,
+      "dim_tiempo": 17520,
+      "dim_fuente": 2,
+      "dim_evento": 4,
+      "dim_severidad": 3
+    },
+    "horas_por_evento": {
+      "FTX": 241,
+      "SVB": 179,
+      "Terra": 241,
+      "fuera de evento": 16511
+    },
+    "horas_por_severidad": {
+      "normal": 15412,
+      "alerta": 1587,
+      "estrés": 173
+    },
+    "nulos_volatilidad_ventana": 2
+  },
+  "chequeos": [
+    {
+      "chequeo": "CSV en UTF-8 con BOM (como dice data/consumo/README.md)",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": "sin_bom=[]"
+    },
+    {
+      "chequeo": "Llave primaria única y no nula: fact_paridad_hora.id_tiempo",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave primaria única y no nula: dim_tiempo.id_tiempo",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave primaria única y no nula: dim_fuente.id_fuente",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave primaria única y no nula: dim_evento.id_evento",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave primaria única y no nula: dim_severidad.id_severidad",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave foránea sin huérfanos ni nulos: fact.id_tiempo",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave foránea sin huérfanos ni nulos: fact.id_fuente",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave foránea sin huérfanos ni nulos: fact.id_evento",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Llave foránea sin huérfanos ni nulos: fact.id_severidad",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "dim_tiempo: calendario horario continuo y sin repetidos",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": "2022-01-01 00:00:00 a 2023-12-31 23:00:00, 17520 horas"
+    },
+    {
+      "chequeo": "dim_tiempo: fecha, hora, mes, año y día de la semana coinciden con id_tiempo",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "dim_tiempo.tiene_dato = 1 solo si la hora está en la tabla de hechos",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "desviacion_paridad = |close_paridad - 1|",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "id_severidad coherente con los umbrales de dim_severidad",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "en_alerta_o_estres = 1 si y solo si severidad es alerta o estrés",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "supera_1pct = 1 si y solo si desviacion_paridad >= 0.01",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "id_evento coincide con las ventanas de dim_evento (inicio 00:00 a fin 00:00)",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "Mismas horas en la tabla de hechos y en features.parquet",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": "hechos=17172 features=17172"
+    },
+    {
+      "chequeo": "Medidas iguales a features.parquet (close, volumen, desviación, vol. relativo, volatilidad)",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": "{}"
+    },
+    {
+      "chequeo": "id_fuente e id_severidad iguales a features.parquet",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "spread_btc_usdc_usdt fuera de la tabla de hechos (decisión del notebook 07)",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "close y volumen iguales a la vela de klines_clean del símbolo de origen",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": "sin_vela=0 distintos=0"
+    },
+    {
+      "chequeo": "El proxy solo se usa en horas sin USDCUSDT (decisión B.1)",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    },
+    {
+      "chequeo": "consulta_prueba_horas_por_evento_fuente.csv se reproduce desde los CSV",
+      "fallas": 0,
+      "estado": "OK",
+      "detalle": ""
+    }
+  ]
+}
