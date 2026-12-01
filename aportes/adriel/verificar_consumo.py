@@ -25,6 +25,9 @@ TOL = 1e-9
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 SIMBOLO_FUENTE = {1: "USDCUSDT", 2: "BUSDUSDT"}
 SEVERIDAD_ID = {"normal": 1, "alerta": 2, "estres": 3}
+# Carpeta de salida fija, junto al script: no se toma de la línea de comandos
+# para que el script solo pueda escribir dentro de aportes/adriel/.
+SALIDA = Path(__file__).resolve().parent / "resultados_consumo"
 
 
 def chequeo(nombre, fallas, detalle=""):
@@ -180,11 +183,10 @@ def main():
     p.add_argument("--consumo", default="data/consumo")
     p.add_argument("--features", default="data/features.parquet")
     p.add_argument("--klines", default="data/klines_clean")
-    p.add_argument("--salida", default="aportes/adriel/resultados_consumo")
     args = p.parse_args()
 
     res, huecos, q, resumen = verificar(Path(args.consumo), Path(args.features), Path(args.klines))
-    salida = Path(args.salida)
+    salida = SALIDA
     salida.mkdir(parents=True, exist_ok=True)
 
     print(pd.DataFrame(res)[["estado", "fallas", "chequeo"]].to_string(index=False))
@@ -200,7 +202,7 @@ def main():
     q.to_csv(salida / "consulta_prueba_recalculada.csv", index=False)
     with open(salida / "chequeos_consumo.json", "w", encoding="utf-8") as f:
         json.dump({"resumen": resumen, "chequeos": res}, f, ensure_ascii=False, indent=2, default=int)
-    print(f"\nResultados guardados en {salida}/")
+    print("\nResultados guardados en aportes/adriel/resultados_consumo/")
 
 
 if __name__ == "__main__":

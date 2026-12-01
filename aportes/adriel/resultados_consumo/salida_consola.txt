@@ -45,4 +45,4 @@ Consulta de prueba recalculada:
 fuera de evento BUSDUSDT_proxy   3383           144             0                  4.3                 0          0.0023
 fuera de evento       USDCUSDT  13128          1161            31                  9.1                 0          0.0041
 
-Resultados guardados en aportes\adriel\resultados_consumo/
+Resultados guardados en aportes/adriel/resultados_consumo/
