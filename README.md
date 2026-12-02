@@ -2,6 +2,37 @@
 
 Proyecto del curso **Big Data y Analitica de Datos** (UPAO, NRC 9770). Se procesan velas (klines) y operaciones agregadas (aggTrades) de Binance sobre un cluster Hadoop/YARN/Spark para detectar de forma temprana la perdida de paridad (depeg) de stablecoins en tres eventos: **Terra/UST (mayo 2022)**, **FTX (noviembre 2022)** y **SVB (marzo 2023)**.
 
+## Inicio rapido: reproducir en local (sin cluster)
+
+Los notebooks 02 a 07 usan pandas y leen `data/klines_clean/` y `data/features.parquet`, que ya estan en el repositorio. Para revisar los resultados no hace falta HDFS, YARN ni Spark. Requiere Python 3.11 o superior.
+
+```bash
+git clone https://github.com/johnmarlon-chavez/stablecoin-depeg-detection.git
+cd stablecoin-depeg-detection
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt pytest
+
+# 1. Verificacion de calidad independiente (seccion 5.10)
+python aportes/adriel/verificar_calidad.py
+
+# 2. Notebooks en orden (seccion 5.6)
+cd notebooks
+for nb in 02_calidad_datos 03_eda 04_features 05_modelo_baseline 06_linea_base 07_validacion_fuga 06_benchmarks; do
+  jupyter nbconvert --to notebook --execute $nb.ipynb --ExecutePreprocessor.timeout=-1 --output-dir /tmp/repro
+done
+cd ..
+
+# 3. Pruebas de la capa de velocidad (Binance y HDFS simulados, sin red)
+python -m pytest tests/test_live_paridad.py
+
+# 4. Tablero (pestanas historicas)
+cd tablero && python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Abrir http://127.0.0.1:8080/tablero_paridad_usdc.html. La pestana En vivo necesita `src/live_paridad.py` en marcha (seccion 5b).
+
+Para correr el pipeline completo desde los datos crudos se necesita el cluster: secciones 1 a 6.
+
 ## 1. Requisitos
 
 | Componente | Version |
