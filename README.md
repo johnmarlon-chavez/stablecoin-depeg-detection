@@ -289,6 +289,6 @@ Entre 2022-09-27 y 2023-03-10 Binance no publico datos de USDCUSDT ni BTCUSDC, p
 ## 10. Integrantes
 
 - John Marlon Chavez Vargas - ingenieria de datos
-- Andres Pagan - analisis y modelado
-- Juan Carlos Vilca Jimenez - coordinacion
-- Adriel Zumaeta Calderon - calidad y documentacion
+- Andres Antonio Pagan Roncall - analisis y modelado
+- Juan Carlos Vilca Jimenez - coordinacion (`aportes/juancarlos/`)
+- Adriel Augusto Zumaeta Calderon - calidad y documentacion (`aportes/adriel/`)
