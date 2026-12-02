@@ -284,6 +284,8 @@ Ajusta `HADOOP_HOME`, `JAVA_HOME` y `PATH` en `/etc/default/live_paridad` (plant
 
 Datos publicos de Binance (https://data.binance.vision), publicados bajo licencia **MIT**.
 
+Entre 2022-09-27 y 2023-03-10 Binance no publico datos de USDCUSDT ni BTCUSDC, por la conversion automatica de saldos USDC a BUSD de septiembre de 2022. En ese tramo, que incluye el colapso de FTX y el dia del colapso de SVB, se usan los pares BUSD (BUSDUSDT y BTCBUSD) como proxy, tambien descargados de Binance. Detalle en `docs/decisiones_abiertas.md`.
+
 ## 10. Integrantes
 
 - John Marlon Chavez Vargas - ingenieria de datos
