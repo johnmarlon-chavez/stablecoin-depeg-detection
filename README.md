@@ -2,6 +2,52 @@
 
 Proyecto del curso **Big Data y Analitica de Datos** (UPAO, NRC 9770). Se procesan velas (klines) y operaciones agregadas (aggTrades) de Binance sobre un cluster Hadoop/YARN/Spark para detectar de forma temprana la perdida de paridad (depeg) de stablecoins en tres eventos: **Terra/UST (mayo 2022)**, **FTX (noviembre 2022)** y **SVB (marzo 2023)**.
 
+## Indice
+
+- [Inicio rapido](#inicio-rapido-reproducir-en-local-sin-cluster)
+- [1. Requisitos](#1-requisitos)
+- [2. Cluster](#2-cluster)
+- [3. Estructura de carpetas](#3-estructura-de-carpetas)
+- [4. Arquitectura del sistema](#4-arquitectura-del-sistema)
+- [5. Orden de ejecucion](#5-orden-de-ejecucion)
+- [5b. Tablero en vivo](#5b-tablero-en-vivo-pedido-16-capa-de-velocidad)
+- [6. Rutas en HDFS](#6-rutas-en-hdfs)
+- [7. Resultados](#7-resultados)
+- [8. Datos de muestra](#8-datos-de-muestra)
+- [9. Fuente y licencia de los datos](#9-fuente-y-licencia-de-los-datos)
+- [10. Integrantes](#10-integrantes)
+
+## Inicio rapido: reproducir en local (sin cluster)
+
+Los notebooks 02 a 07 usan pandas y leen `data/klines_clean/` y `data/features.parquet`, que ya estan en el repositorio. Para revisar los resultados no hace falta HDFS, YARN ni Spark. Requiere Python 3.11 o superior.
+
+```bash
+git clone https://github.com/johnmarlon-chavez/stablecoin-depeg-detection.git
+cd stablecoin-depeg-detection
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt pytest
+
+# 1. Verificacion de calidad independiente (seccion 5.10)
+python aportes/adriel/verificar_calidad.py
+
+# 2. Notebooks en orden (seccion 5.6)
+cd notebooks
+for nb in 02_calidad_datos 03_eda 04_features 05_modelo_baseline 06_linea_base 07_validacion_fuga 06_benchmarks; do
+  jupyter nbconvert --to notebook --execute $nb.ipynb --ExecutePreprocessor.timeout=-1 --output-dir /tmp/repro
+done
+cd ..
+
+# 3. Pruebas de la capa de velocidad (Binance y HDFS simulados, sin red)
+python -m pytest tests/test_live_paridad.py
+
+# 4. Tablero (pestanas historicas)
+cd tablero && python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Abrir http://127.0.0.1:8080/tablero_paridad_usdc.html. La pestana En vivo necesita `src/live_paridad.py` en marcha (seccion 5b).
+
+Para correr el pipeline completo desde los datos crudos se necesita el cluster: secciones 1 a 6.
+
 ## 1. Requisitos
 
 | Componente | Version |
@@ -16,6 +62,8 @@ Librerias de Python (se recomienda un entorno virtual; `requirements.txt` incluy
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Para las pruebas de `tests/` instalar tambien pytest (no esta en `requirements.txt`): `pip install pytest`.
 
 ## 2. Cluster
 
@@ -236,9 +284,11 @@ Ajusta `HADOOP_HOME`, `JAVA_HOME` y `PATH` en `/etc/default/live_paridad` (plant
 
 Datos publicos de Binance (https://data.binance.vision), publicados bajo licencia **MIT**.
 
+Entre 2022-09-27 y 2023-03-10 Binance no publico datos de USDCUSDT ni BTCUSDC, por la conversion automatica de saldos USDC a BUSD de septiembre de 2022. En ese tramo, que incluye el colapso de FTX y el dia del colapso de SVB, se usan los pares BUSD (BUSDUSDT y BTCBUSD) como proxy, tambien descargados de Binance. Detalle en `docs/decisiones_abiertas.md`.
+
 ## 10. Integrantes
 
 - John Marlon Chavez Vargas - ingenieria de datos
-- Andres Pagan - analisis y modelado
-- Juan Carlos Vilca Jimenez - coordinacion
-- Adriel Zumaeta Calderon - calidad y documentacion
+- Andres Antonio Pagan Roncall - analisis y modelado
+- Juan Carlos Vilca Jimenez - coordinacion (`aportes/juancarlos/`)
+- Adriel Augusto Zumaeta Calderon - calidad y documentacion (`aportes/adriel/`)
