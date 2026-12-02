@@ -63,6 +63,8 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Para las pruebas de `tests/` instalar tambien pytest (no esta en `requirements.txt`): `pip install pytest`.
+
 ## 2. Cluster
 
 - Master: VM Debian (2 vCPU, 3.8 GiB RAM) con NameNode, ResourceManager y DataNode.
