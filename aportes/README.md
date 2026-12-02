@@ -24,3 +24,4 @@ python aportes/adriel/verificar_calidad.py
 | `requisitos.md` | Documento de coordinación: equipo, roles y requisitos del proyecto. |
 | `glosario.md` | Términos del proyecto (niveles, proxy BUSD, capas, evaluación) y dónde se usan en el repositorio. |
 | `guia_contribucion.md` | Formato de commits, flujo de ramas y Pull Request, y qué no se sube al repositorio. |
+| `flujo_pipeline.md` | Diagrama del flujo de datos de Binance al tablero, con el script y la ruta de cada etapa. |
