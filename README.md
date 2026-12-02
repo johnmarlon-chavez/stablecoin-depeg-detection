@@ -2,6 +2,21 @@
 
 Proyecto del curso **Big Data y Analitica de Datos** (UPAO, NRC 9770). Se procesan velas (klines) y operaciones agregadas (aggTrades) de Binance sobre un cluster Hadoop/YARN/Spark para detectar de forma temprana la perdida de paridad (depeg) de stablecoins en tres eventos: **Terra/UST (mayo 2022)**, **FTX (noviembre 2022)** y **SVB (marzo 2023)**.
 
+## Indice
+
+- [Inicio rapido](#inicio-rapido-reproducir-en-local-sin-cluster)
+- [1. Requisitos](#1-requisitos)
+- [2. Cluster](#2-cluster)
+- [3. Estructura de carpetas](#3-estructura-de-carpetas)
+- [4. Arquitectura del sistema](#4-arquitectura-del-sistema)
+- [5. Orden de ejecucion](#5-orden-de-ejecucion)
+- [5b. Tablero en vivo](#5b-tablero-en-vivo-pedido-16-capa-de-velocidad)
+- [6. Rutas en HDFS](#6-rutas-en-hdfs)
+- [7. Resultados](#7-resultados)
+- [8. Datos de muestra](#8-datos-de-muestra)
+- [9. Fuente y licencia de los datos](#9-fuente-y-licencia-de-los-datos)
+- [10. Integrantes](#10-integrantes)
+
 ## Inicio rapido: reproducir en local (sin cluster)
 
 Los notebooks 02 a 07 usan pandas y leen `data/klines_clean/` y `data/features.parquet`, que ya estan en el repositorio. Para revisar los resultados no hace falta HDFS, YARN ni Spark. Requiere Python 3.11 o superior.
