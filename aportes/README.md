@@ -22,3 +22,5 @@ python aportes/adriel/verificar_calidad.py
 | Archivo | Qué es |
 |---|---|
 | `requisitos.md` | Documento de coordinación: equipo, roles y requisitos del proyecto. |
+| `glosario.md` | Términos del proyecto (niveles, proxy BUSD, capas, evaluación) y dónde se usan en el repositorio. |
+| `guia_contribucion.md` | Formato de commits, flujo de ramas y Pull Request, y qué no se sube al repositorio. |
